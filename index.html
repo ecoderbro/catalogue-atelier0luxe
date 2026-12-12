@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shelf – Product Catalog</title>
+<meta name="description" content="Your product catalog with pictures, prices and categories. Works offline.">
+<meta name="theme-color" content="#ffffff">
+<script>try{var t=localStorage.getItem("shelf-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="icon" href="image/icon.jpg" type="image/jpeg">
+<link rel="shortcut icon" href="image/icon.jpg" type="image/jpeg">
+<link rel="apple-touch-icon" href="image/icon.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shelf">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{--bg:#ffffff;--card:#ffffff;--ink:#000000;--mute:#666666;--line:#dcdcdc;--ac:#000000;--ac2:#f1f1f1;--bad:#b3261e;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color-scheme:light}
+:root[data-theme=dark]{--bg:#000000;--card:#0e0e0e;--ink:#ffffff;--mute:#9a9a9a;--line:#2b2b2b;--ac:#ffffff;--ac2:#1a1a1a;--bad:#ff8a80;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000000;--card:#0e0e0e;--ink:#ffffff;--mute:#9a9a9a;--line:#2b2b2b;--ac:#ffffff;--ac2:#1a1a1a;--bad:#ff8a80;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+a{color:inherit;text-decoration:none}
+#top{display:flex;align-items:center;gap:12px;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+#top a.b{display:flex;align-items:center;gap:10px;font:600 17px var(--serif);letter-spacing:.22em;text-transform:uppercase}
+#top img,.hl{width:32px;height:32px;border-radius:4px;object-fit:cover}
+#eye{min-height:36px;padding:4px 12px;font-size:13px;white-space:nowrap}#eye svg{width:18px;height:18px;flex:none}#top.mini #eye{display:none}
+@media(max-width:600px){#eye .lbl{display:none}}
+#theme{min-height:36px;padding:4px 12px;font-size:13px;white-space:nowrap}
+#top.mini{border-bottom:0;background:none}#top.mini .b,#top.mini nav{display:none}#top.mini #theme{margin-left:auto}
+#top nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+#top nav .btn{border-color:transparent;background:none;min-height:36px}#top nav .btn:hover{border-color:var(--line)}
+#top nav .btn.pri{border-color:var(--ink);background:var(--ink)}
+main{max-width:1200px;margin:0 auto;padding:18px 24px 60px}
+button,select,input,textarea{font:inherit;color:inherit}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:6px;padding:8px 16px;min-height:40px;touch-action:manipulation;transition:.15s}
+button:hover,.btn:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600;letter-spacing:.02em}
+.danger{color:var(--bad)}
+input[type=text],input[type=number],select,textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:10px;background:var(--card)}
+textarea{resize:vertical}
+label{display:grid;gap:5px;font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+label.k{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13.5px}
+input[type=checkbox]{accent-color:var(--ac);width:17px;height:17px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hide{display:none!important}
+.home{max-width:520px;margin:5vh auto 0;text-align:center;display:grid;gap:14px}
+.hl{width:96px;height:96px;border-radius:6px;margin:0 auto}
+.home h1{font:500 52px/1 var(--serif);letter-spacing:.14em;text-transform:uppercase;margin:6px 0 0}
+.home p{margin:0 0 10px;color:var(--mute);font:italic 17px var(--serif)}
+.big{display:grid;gap:3px;padding:20px 22px;border-radius:6px;text-align:left;background:var(--card);border:1px solid var(--ink);font:600 19px var(--serif)}
+.big small{font:400 13.5px system-ui,sans-serif;color:var(--mute)}
+.big.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.big.pri small{color:inherit;opacity:.8}
+.big:hover{background:var(--ac2)}.big.pri:hover{background:var(--ink);opacity:.9}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0 14px}
+.bar input[type=text]{flex:1;min-width:180px;width:auto}.bar select{width:auto}
+.chips{display:flex;gap:2px;flex-wrap:wrap;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.chip{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;min-height:38px;padding:4px 12px;font-size:13.5px;color:var(--mute);margin-bottom:-1px}
+.chip:hover{border-color:var(--line);color:var(--ink)}.chip.on{border-bottom-color:var(--ac);color:var(--ink);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px 18px}
+.card{background:none;border:0;cursor:pointer;display:flex;flex-direction:column;gap:10px}
+.card .im{aspect-ratio:4/5;background:var(--ac2);border:1px solid var(--line);border-radius:4px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:42px}
+.card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.card:hover img{transform:scale(1.04)}
+.card .in{display:grid;gap:2px}
+.card b{font:600 17px var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:11px;color:var(--ac);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.pr{font:600 18px var(--serif)}
+.sm{font-size:12.5px;color:var(--mute)}
+.empty{text-align:center;color:var(--mute);padding:50px 10px;display:grid;gap:12px;justify-items:center}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:24px;display:grid;gap:14px;max-width:760px;margin:6px auto}
+.panel h2{font:500 28px var(--serif);margin:0}
+.panel h3{font:600 12px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ac);margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:560px){.two,.three{grid-template-columns:1fr}}
+.tot{border:1px solid var(--ac);border-radius:6px;padding:10px;font:600 17px var(--serif);background:var(--ac2);color:var(--ink);min-height:43px;text-transform:none;letter-spacing:0}
+.note{font-size:12.5px;color:var(--mute);margin:0}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.th{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.th img{width:100%;height:100%;object-fit:cover}
+.th .cv{position:absolute;left:4px;top:4px;background:var(--ink);color:var(--bg);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;border-radius:3px;padding:1px 6px}
+.th .ac{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;background:#000b;padding:2px}
+.th .ac button{min-height:28px;padding:0 9px;background:none;border:0;color:#fff;font-size:14px}
+.th .ac button:disabled{opacity:.3}
+.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;aspect-ratio:1;border:1px dashed var(--mute);border-radius:6px;background:none;color:var(--mute);cursor:pointer;font-size:13px;text-align:center;padding:6px;text-transform:none;letter-spacing:0}
+.add:hover,.add.on{border-color:var(--ac);background:var(--ac2);color:var(--ink)}
+.det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;margin-top:14px}
+@media(max-width:760px){.det{grid-template-columns:1fr;gap:20px}}
+#main{width:100%;aspect-ratio:4/5;object-fit:contain;background:var(--card);border:1px solid var(--line);border-radius:4px;cursor:zoom-in;display:block}
+.gal{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.gal button{padding:0;width:62px;height:62px;overflow:hidden;border-radius:4px}.gal img{width:100%;height:100%;object-fit:cover}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:14px 0;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.dl dt{color:var(--mute);font-size:13px}.dl dd{margin:0;font-weight:600}
+.total{font:500 38px/1.1 var(--serif);color:var(--ac)}
+.cl{display:flex;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.cl span{flex:1}
+#lb{position:fixed;inset:0;background:#000e;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+#lb img{max-width:100%;max-height:100%;object-fit:contain}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:6px;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;z-index:30}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.pt{display:none}
+@media print{
+  #top,.noprint,#toast{display:none!important}body{background:#fff;color:#000}
+  .pt{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #999}.pt img{width:48px;height:48px;border-radius:4px;object-fit:cover}.pt h1{font:500 24px var(--serif);margin:0}
+  .grid{grid-template-columns:repeat(3,1fr)}.card{break-inside:avoid}.card:hover img{transform:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="top">
+  <a class="b" href="#home"><img id="tl" src="image/logo.jpg" alt="" onerror="this.style.display='none'"><span>Shelf</span></a>
+  <nav><a class="btn" href="#catalog">Catalog</a><a class="btn pri" href="#add">+ Add product</a><a class="btn" href="#settings" aria-label="Categories and settings">⚙</a></nav>
+  <button id="eye" type="button"></button>
+  <button id="theme" type="button"></button>
+</div>
+<main id="app"></main>
+<div id="toast" role="status"></div>
+<div id="lb" class="hide"><img alt=""></div>
+
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const col=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
+let db,prods=[],cats=[],cur='Rs',cust=true,view='home',urls=[],D=null,pending=null,tt;
+const U=b=>{const u=URL.createObjectURL(b);urls.push(u);return u};
+const money=n=>cur+' '+(+n||0).toLocaleString(undefined,{maximumFractionDigits:2});
+const num=v=>{const x=parseFloat(v);return isFinite(x)&&x>=0?x:0};
+const total=p=>Math.round((p.cost+p.profit)*100)/100;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+const go=h=>{if(location.hash==='#'+h)route();else location.hash=h};
+
+/* ---------- storage (IndexedDB) ---------- */
+const open=()=>new Promise((ok,no)=>{const r=indexedDB.open('shelf',1);r.onupgradeneeded=()=>{r.result.createObjectStore('products',{keyPath:'id'});r.result.createObjectStore('meta')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const rq=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const st=(n,m)=>db.transaction(n,m||'readonly').objectStore(n);
+const putP=p=>rq(st('products','readwrite').put(p)),delP=id=>rq(st('products','readwrite').delete(id));
+const mget=k=>rq(st('meta').get(k)),mset=(k,v)=>rq(st('meta','readwrite').put(v,k));
+const saveCats=()=>mset('cats',cats);
+
+/* ---------- images ---------- */
+async function decode(f){try{return await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){return await new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(f)})}}
+async function shrink(src,max,q){
+  const b=src instanceof Blob?await decode(src):src,w=b.naturalWidth||b.width,h=b.naturalHeight||b.height,k=Math.min(1,max/Math.max(w,h));
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(b,0,0,c.width,c.height);if(b.close)b.close();
+  return new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(),'image/jpeg',q));
+}
+
+/* ---------- router ---------- */
+function route(){
+  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+  const[v,a]=(location.hash.slice(1)||'home').split('/');view=v;
+  $('#top').classList.toggle('mini',v==='home');
+  ({catalog:catalogView,add:()=>formView(),edit:()=>formView(a),p:()=>detailView(a),settings:settingsView}[v]||homeView)();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+
+/* ---------- home ---------- */
+function homeView(){
+  view='home';
+  app.innerHTML=`<div class="home">
+    <img class="hl" src="image/logo.jpg" alt="" onerror="this.style.display='none'">
+    <h1>Shelf</h1><p>Your product catalog, always with you, even offline.</p>
+    <a class="big pri btn" href="#catalog" ><span>Show saved catalog</span><small>${prods.length?prods.length+(prods.length>1?' products':' product')+' saved on this device':'Nothing saved yet'}</small></a>
+    <a class="big btn" href="#add" ><span>Upload a catalog</span><small>Add products with pictures, prices and details</small></a>
+    <a class="btn" href="#settings">Categories, currency &amp; backup</a>
+  </div>`;
+}
+
+/* ---------- catalog ---------- */
+let q='',cf='All',sort='new';
+function catalogView(){
+  if(!prods.length){app.innerHTML=`<div class="empty"><div style="font-size:48px">🛍️</div><b>No products yet</b><span>Add your first product to build the catalog.</span><a class="btn pri" href="#add">+ Add product</a></div>`;return}
+  app.innerHTML=`<div class="pt"><img src="image/logo.jpg" alt="" onerror="this.style.display='none'"><div><h1>Product catalog</h1><div class="sm">${new Date().toLocaleDateString()}</div></div></div>
+  <div class="bar noprint"><input type="text" id="q" placeholder="Search name, material, description…" aria-label="Search">
+    <select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="name">Name A–Z</option><option value="pl">Price: low to high</option><option value="ph">Price: high to low</option></select>
+    <button id="prt" title="Print or save as PDF">🖨 Print / PDF</button></div>
+  <div class="chips noprint" id="chips"></div><div class="grid" id="grid"></div>`;
+  $('#q').value=q;$('#sort').value=sort;
+  fill();
+}
+function fill(){
+  const un=prods.filter(p=>!p.cat).length,cnt=c=>prods.filter(p=>p.cat===c).length;
+  if(cf!=='All'&&cf!=='__u'&&!cats.includes(cf))cf='All';if(cf==='__u'&&(!un||!cats.length))cf='All';
+  const chip=(v,t)=>`<button class="chip${cf===v?' on':''}" data-a="chip" data-v="${esc(v)}">${esc(t)}</button>`;
+  $('#chips').innerHTML=chip('All','All ('+prods.length+')')+cats.map(c=>chip(c,c+' ('+cnt(c)+')')).join('')+(un&&cats.length?chip('__u','Uncategorized ('+un+')'):'');
+  const t=q.trim().toLowerCase();
+  let L=prods.filter(p=>(cf==='All'||(cf==='__u'?!p.cat:p.cat===cf))&&(!t||[p.name,p.material,p.desc,p.cat].join(' ').toLowerCase().includes(t)));
+  L.sort(sort==='name'?(a,b)=>col.compare(a.name,b.name):sort==='pl'?(a,b)=>total(a)-total(b):sort==='ph'?(a,b)=>total(b)-total(a):(a,b)=>b.created-a.created);
+  $('#grid').innerHTML=L.length?L.map(p=>`<div class="card" data-a="open" data-id="${p.id}" tabindex="0" role="link" aria-label="${esc(p.name)}"><div class="im">${p.thumb?`<img src="${U(p.thumb)}" alt="" loading="lazy">`:'🛍️'}</div><div class="in"><b title="${esc(p.name)}">${esc(p.name)}</b>${p.cat?`<span class="tag">${esc(p.cat)}</span>`:''}${p.material?`<span class="sm">${esc(p.material)}</span>`:''}<span class="pr">${money(total(p))}</span>${cust?'':`<span class="sm">Cost ${money(p.cost)} · Profit ${money(p.profit)}</span>`}</div></div>`).join(''):'<div class="empty" style="grid-column:1/-1">No products match.</div>';
+}
+
+/* ---------- detail ---------- */
+function detailView(id){
+  const p=prods.find(x=>x.id===id);if(!p)return go('catalog');
+  const im=p.imgs.map(U);
+  app.innerHTML=`<div class="row noprint" style="margin-top:8px"><a class="btn" href="#catalog">← Catalog</a></div>
+  <div class="det"><div>${im.length?`<img id="main" src="${im[0]}" alt="${esc(p.name)}">`:'<div class="card im" style="aspect-ratio:1;cursor:default">🛍️</div>'}
+    ${im.length>1?`<div class="gal">${im.map((u,i)=>`<button data-a="gal" data-i="${i}" aria-label="Picture ${i+1}"><img src="${u}" alt=""></button>`).join('')}</div>`:''}</div>
+  <div><h2 style="margin:0;font:500 32px/1.15 var(--serif)">${esc(p.name)}</h2>
+    <dl class="dl">${p.cat?`<dt>Category</dt><dd>${esc(p.cat)}</dd>`:''}${p.material?`<dt>Material</dt><dd>${esc(p.material)}</dd>`:''}
+    ${cust?'':`<dt>Original price</dt><dd>${money(p.cost)}</dd><dt>Profit</dt><dd>${money(p.profit)}${p.cost>0?` (${Math.round(p.profit/p.cost*100)}%)`:''}</dd>`}</dl>
+    <div class="sm">Total price</div><div class="total">${money(total(p))}</div>
+    ${p.desc?`<div class="sm" style="margin:16px 0 4px;text-transform:uppercase;letter-spacing:.1em">Description</div><div style="white-space:pre-wrap">${esc(p.desc)}</div>`:''}
+    <div class="row noprint" style="margin-top:18px"><a class="btn pri" href="#edit/${p.id}">Edit</a><button class="danger" data-a="delp" data-id="${p.id}">Delete</button></div></div></div>`;
+  window._im=im;
+}
+
+/* ---------- add / edit ---------- */
+function formView(id){
+  const p=id?prods.find(x=>x.id===id):null;if(id&&!p)return go('catalog');
+  D={id:p&&p.id,imgs:p?p.imgs.slice():[],created:p&&p.created};
+  app.innerHTML=`<div class="panel"><h2>${p?'Edit product':'New product'}</h2>
+    <div class="imgs" id="imgs"></div><input type="file" id="pf" accept="image/*" multiple hidden>
+    <label>Product name *<input type="text" id="fn" maxlength="140" autocomplete="off"></label>
+    <div class="two"><label>Category<select id="fc"></select></label><label>Material<input type="text" id="fm" maxlength="140" autocomplete="off"></label></div>
+    <div class="three"><label>Original price<input type="number" id="fo" min="0" step="any" inputmode="decimal"></label><label>Profit<input type="number" id="fp" min="0" step="any" inputmode="decimal"></label><label>Total price<div class="tot" id="ft"></div></label></div>
+    <p class="note" id="mg"></p>
+    <label>Description<textarea id="fd" rows="5"></textarea></label>
+    <div class="row"><button class="pri" data-a="save">Save</button>${p?'':'<button data-a="savemore">Save &amp; add another</button>'}<button data-a="cancel">Cancel</button>${p?'<button class="danger" data-a="delp" data-id="'+p.id+'" style="margin-left:auto">Delete</button>':''}</div></div>`;
+  $('#fn').value=p?p.name:'';$('#fm').value=p?p.material:'';$('#fo').value=p&&p.cost?p.cost:'';$('#fp').value=p&&p.profit?p.profit:'';$('#fd').value=p?p.desc:'';
+  catOpts(p?p.cat:'');drawImgs();calc();
+  if(pending){const f=pending;pending=null;addImgs(f)}
+  if(!p)$('#fn').focus();
+}
+function catOpts(sel){
+  $('#fc').innerHTML='<option value="">— No category —</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')+'<option value="__new">＋ New category…</option>';
+  $('#fc').value=cats.includes(sel)?sel:'';$('#fc').dataset.prev=$('#fc').value;
+}
+function calc(){
+  const o=num($('#fo').value),p=num($('#fp').value);
+  $('#ft').textContent=money(Math.round((o+p)*100)/100);
+  $('#mg').textContent=o>0&&p>0?'Profit margin: '+Math.round(p/o*100)+'% on the original price.':'Total price = original price + profit.';
+}
+function drawImgs(){
+  const el=$('#imgs');if(!el)return;
+  el.innerHTML=D.imgs.map((b,i)=>`<div class="th"><img src="${U(b)}" alt="">${i?'':'<span class="cv">Cover</span>'}<div class="ac"><button data-a="il" data-i="${i}" aria-label="Move left"${i?'':' disabled'}>◀</button><button data-a="ix" data-i="${i}" aria-label="Remove">✕</button><button data-a="ir" data-i="${i}" aria-label="Move right"${i<D.imgs.length-1?'':' disabled'}>▶</button></div></div>`).join('')
+   +`<div class="add" data-a="pick" tabindex="0" role="button"><b style="font-size:22px">＋</b>Add pictures<small>or drop them here</small></div>`;
+}
+async function addImgs(files){
+  const L=[...files].filter(f=>f.type.startsWith('image/')||/\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(f.name));
+  if(!L.length){toast('Those files are not pictures.');return}
+  let bad=0;for(const f of L){try{D.imgs.push(await shrink(f,1600,.86));drawImgs()}catch(e){bad++}}
+  if(bad)toast(bad+' picture(s) could not be read (try JPG, PNG or WebP).');
+}
+async function saveP(more){
+  const name=$('#fn').value.trim();if(!name){toast('Please enter the product name.');$('#fn').focus();return}
+  const b=document.querySelector('[data-a=save]');
+  try{
+    const p={id:D.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,cat:$('#fc').value==='__new'?'':$('#fc').value,material:$('#fm').value.trim(),cost:num($('#fo').value),profit:num($('#fp').value),desc:$('#fd').value.trim(),imgs:D.imgs,thumb:D.imgs.length?await shrink(D.imgs[0],480,.8):null,created:D.created||Date.now(),updated:Date.now()};
+    await putP(p);const i=prods.findIndex(x=>x.id===p.id);if(i<0)prods.push(p);else prods[i]=p;
+    toast('Saved “'+name+'”');more?go('add'):go('p/'+p.id);
+  }catch(e){toast('Could not save. Storage may be full or blocked.')}
+}
+async function removeP(id){
+  const p=prods.find(x=>x.id===id);if(!p||!confirm('Delete “'+p.name+'”? This cannot be undone.'))return;
+  await delP(id);prods=prods.filter(x=>x.id!==id);toast('Deleted');go('catalog');
+}
+
+/* ---------- settings ---------- */
+function settingsView(){
+  app.innerHTML=`<div class="panel"><h2>Settings</h2>
+    <label>Currency symbol shown before prices<input type="text" id="cu" maxlength="6" style="max-width:140px"></label>
+    <h3>Categories</h3><div id="cl"></div>
+    <div class="row"><input type="text" id="nc" placeholder="New category name" maxlength="60" style="flex:1;width:auto"><button data-a="cadd" class="pri">Add</button></div>
+    <h3>Backup</h3><p class="note">Products live on this device only. Export a backup file regularly, and use Import to restore it or move to another device.</p>
+    <div class="row"><button data-a="exp">Export backup</button><button data-a="imp">Import backup</button><input type="file" id="impf" accept=".json,application/json" hidden></div>
+    <p class="note">${prods.length} product${prods.length===1?'':'s'} saved.</p></div>`;
+  $('#cu').value=cur;drawCats();
+}
+function drawCats(){
+  $('#cl').innerHTML=cats.length?cats.map((c,i)=>`<div class="cl"><span>${esc(c)} <small class="sm">(${prods.filter(p=>p.cat===c).length})</small></span><button data-a="cren" data-i="${i}">Rename</button><button class="danger" data-a="cdel" data-i="${i}">Delete</button></div>`).join(''):'<p class="note">No categories yet. Add one below, or while adding a product.</p>';
+}
+const b2d=b=>new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(b)});
+async function exportAll(){
+  toast('Preparing backup…');
+  const out={app:'shelf',v:1,cur,cats,products:[]};
+  for(const p of prods)out.products.push({...p,imgs:await Promise.all(p.imgs.map(b2d)),thumb:p.thumb?await b2d(p.thumb):null});
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));
+  a.href=u;a.download='shelf-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);
+}
+async function importAll(f){
+  try{
+    const d=JSON.parse(await f.text());if(d.app!=='shelf'||!Array.isArray(d.products))throw 0;
+    if(!confirm('Import '+d.products.length+' products? Items with the same ID are replaced; everything else is kept.'))return;
+    const toB=x=>fetch(x).then(r=>r.blob());
+    for(const p of d.products){
+      const q={...p,imgs:await Promise.all((p.imgs||[]).map(toB)),thumb:p.thumb?await toB(p.thumb):null};
+      await putP(q);const i=prods.findIndex(x=>x.id===q.id);if(i<0)prods.push(q);else prods[i]=q;
+    }
+    (d.cats||[]).forEach(c=>{if(!cats.includes(c))cats.push(c)});await saveCats();
+    toast('Imported '+d.products.length+' products.');settingsView();
+  }catch(e){toast('That is not a valid Shelf backup file.')}
+}
+
+/* ---------- events ---------- */
+app.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i;
+  if(a==='open')go('p/'+b.dataset.id);
+  else if(a==='chip'){cf=b.dataset.v;fill()}
+  else if(a==='gal'){$('#main').src=window._im[i]}
+  else if(a==='delp')removeP(b.dataset.id);
+  else if(a==='pick')$('#pf').click();
+  else if(a==='il'&&i>0){[D.imgs[i-1],D.imgs[i]]=[D.imgs[i],D.imgs[i-1]];drawImgs()}
+  else if(a==='ir'&&i<D.imgs.length-1){[D.imgs[i+1],D.imgs[i]]=[D.imgs[i],D.imgs[i+1]];drawImgs()}
+  else if(a==='ix'){D.imgs.splice(i,1);drawImgs()}
+  else if(a==='save')saveP(false);
+  else if(a==='savemore')saveP(true);
+  else if(a==='cancel')go(D&&D.id?'p/'+D.id:prods.length?'catalog':'home');
+  else if(a==='cadd'){const v=$('#nc').value.trim();if(!v)return;if(cats.some(c=>c.toLowerCase()===v.toLowerCase())){toast('That category already exists.');return}cats.push(v);await saveCats();$('#nc').value='';drawCats()}
+  else if(a==='cren'){const o=cats[i],v=(prompt('Rename category',o)||'').trim();if(!v||v===o)return;if(cats.some((c,j)=>j!==i&&c.toLowerCase()===v.toLowerCase())){toast('That name is already used.');return}
+    cats[i]=v;await saveCats();for(const p of prods)if(p.cat===o){p.cat=v;await putP(p)}drawCats()}
+  else if(a==='cdel'){const o=cats[i];if(!confirm('Delete category “'+o+'”? Its products are kept and become uncategorized.'))return;
+    cats.splice(i,1);await saveCats();for(const p of prods)if(p.cat===o){p.cat='';await putP(p)}drawCats()}
+  else if(a==='exp')exportAll();
+  else if(a==='imp')$('#impf').click();
+});
+app.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card,.add')){e.preventDefault();e.target.click()}
+  if(e.key==='Enter'&&e.target.id==='nc')document.querySelector('[data-a=cadd]').click();
+});
+app.addEventListener('input',e=>{
+  const t=e.target.id;
+  if(t==='q'){q=e.target.value;fill()}
+  else if(t==='fo'||t==='fp')calc();
+});
+app.addEventListener('change',async e=>{
+  const t=e.target.id;
+  if(t==='sort'){sort=e.target.value;fill()}
+  else if(t==='pf'){addImgs(e.target.files);e.target.value=''}
+  else if(t==='impf'){const f=e.target.files[0];e.target.value='';if(f)importAll(f)}
+  else if(t==='cu'){cur=e.target.value.trim()||'Rs';await mset('cur',cur);toast('Currency updated')}
+  else if(t==='fc'){
+    const s=e.target;
+    if(s.value==='__new'){
+      const v=(prompt('New category name')||'').trim();
+      if(v&&!cats.some(c=>c.toLowerCase()===v.toLowerCase())){cats.push(v);await saveCats();catOpts(v)}
+      else if(v){catOpts(cats.find(c=>c.toLowerCase()===v.toLowerCase()))}
+      else s.value=s.dataset.prev||'';
+    }else s.dataset.prev=s.value;
+  }
+});
+app.addEventListener('click',e=>{if(e.target.id==='prt')window.print();if(e.target.id==='main'){$('#lb img').src=e.target.src;$('#lb').classList.remove('hide')}});
+$('#lb').onclick=()=>$('#lb').classList.add('hide');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').classList.add('hide')});
+
+/* drag & drop pictures anywhere */
+const isFiles=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');
+window.addEventListener('dragover',e=>{if(isFiles(e)){e.preventDefault();const a=document.querySelector('.add');if(a)a.classList.add('on')}});
+window.addEventListener('dragleave',e=>{if(!e.relatedTarget){const a=document.querySelector('.add');if(a)a.classList.remove('on')}});
+window.addEventListener('drop',e=>{
+  if(!isFiles(e))return;e.preventDefault();
+  if(D&&(view==='add'||view==='edit'))addImgs(e.dataTransfer.files);
+  else{pending=e.dataTransfer.files;go('add')}
+});
+window.addEventListener('paste',e=>{
+  if(!(D&&(view==='add'||view==='edit')))return;const f=[...(e.clipboardData?.files||[])];if(f.length){e.preventDefault();addImgs(f)}
+});
+
+/* ---------- eye: show / hide original price & profit ---------- */
+const SV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+const EYE=SV+'<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYEOFF=SV+'<path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-11-7-11-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+function eyeUI(){
+  const b=$('#eye');b.innerHTML=(cust?EYEOFF:EYE)+'<span class="lbl">'+(cust?'Show cost &amp; profit':'Hide cost &amp; profit')+'</span>';
+  b.setAttribute('aria-pressed',String(!cust));b.setAttribute('aria-label',cust?'Show original price and profit':'Hide original price and profit');
+}
+$('#eye').onclick=()=>{cust=!cust;eyeUI();if(view==='catalog'||view==='p'){const y=scrollY;route();scrollTo(0,y)}};
+eyeUI();
+
+/* ---------- theme ---------- */
+const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+function themeUI(){
+  const d=dark(),b=$('#theme');b.textContent=d?'☀ Light mode':'☾ Dark mode';b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#000000':'#ffffff';
+}
+$('#theme').onclick=()=>{const t=dark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('shelf-theme',t)}catch(e){}themeUI()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeUI);
+themeUI();
+
+/* ---------- start ---------- */
+(async function(){
+  try{
+    db=await open();
+    prods=await rq(st('products').getAll());cats=(await mget('cats'))||[];cur=(await mget('cur'))||'Rs';
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  }catch(e){app.innerHTML='<div class="empty"><b>Storage is blocked in this browser</b><span>Shelf needs local storage to save your catalog. Turn off private browsing, or allow site data, then reload.</span></div>';return}
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  route();
+})();
+</script>
+</body>
+</html>
