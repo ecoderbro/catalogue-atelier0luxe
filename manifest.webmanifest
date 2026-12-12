@@ -1,14 +1,22 @@
 {
+  "id": "./",
   "name": "Shelf – Product Catalog",
   "short_name": "Shelf",
   "description": "Your product catalog with pictures, prices and categories. Works offline.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#ffffff",
   "theme_color": "#000000",
+  "categories": ["business", "shopping", "productivity"],
   "icons": [
     {"src": "image/icon.jpg", "sizes": "192x192", "type": "image/jpeg", "purpose": "any"},
     {"src": "image/icon.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any"}
+  ],
+  "shortcuts": [
+    {"name": "Catalog", "url": "./#catalog"},
+    {"name": "Add product", "url": "./#add"}
   ]
 }

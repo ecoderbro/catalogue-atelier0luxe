@@ -22,11 +22,11 @@
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 a{color:inherit;text-decoration:none}
-#top{display:flex;align-items:center;gap:12px;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+#top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--card)}
 #top a.b{display:flex;align-items:center;gap:10px;font:600 17px var(--serif);letter-spacing:.22em;text-transform:uppercase}
 #top img,.hl{width:32px;height:32px;border-radius:4px;object-fit:cover}
-#eye{min-height:36px;padding:4px 12px;font-size:13px;white-space:nowrap}#eye svg{width:18px;height:18px;flex:none}#top.mini #eye{display:none}
-@media(max-width:600px){#eye .lbl{display:none}}
+#eye,#inst{min-height:36px;padding:4px 12px;font-size:13px;white-space:nowrap}#eye svg,#inst svg{width:18px;height:18px;flex:none}#top.mini #eye,#top.mini #inst{display:none}
+@media(max-width:600px){#top .lbl{display:none}#top button{padding:4px 10px}}
 #theme{min-height:36px;padding:4px 12px;font-size:13px;white-space:nowrap}
 #top.mini{border-bottom:0;background:none}#top.mini .b,#top.mini nav{display:none}#top.mini #theme{margin-left:auto}
 #top nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
@@ -98,9 +98,32 @@ input[type=checkbox]{accent-color:var(--ac);width:17px;height:17px}
 #lb img{max-width:100%;max-height:100%;object-fit:contain}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:6px;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;z-index:30}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+*{-webkit-tap-highlight-color:transparent}
+input,select,textarea{font-size:16px}
+#tabs{display:none}
+.how b{font-size:13px;display:block;margin-top:6px}.how ol{margin:4px 0 8px;padding-left:20px}.how li{margin:2px 0}
+#hp{position:fixed;inset:0;background:#000a;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px}
+#hp .panel{margin:0;max-width:420px;width:100%}#hp ol{margin:0;padding-left:20px;display:grid;gap:8px}
+@media(pointer:coarse){button,.btn{min-height:44px}.add small{display:none}}
+@media(max-width:700px){
+  #top{padding:10px 14px}#top nav{display:none}
+  main{padding:14px 14px calc(88px + env(safe-area-inset-bottom))}
+  #tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  body.on-home #tabs{display:none}
+  #tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--mute);min-height:48px;border-radius:8px}
+  #tabs a.on{color:var(--ink);font-weight:700}#tabs svg{width:23px;height:23px}
+  #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
+  .panel{padding:16px}.home h1{font-size:44px}
+}
+@media(max-width:560px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+  .card b{font-size:15px}.pr{font-size:16px}.card .in .sm{font-size:11.5px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.chips::-webkit-scrollbar{display:none}.chip{flex:none}
+  .bar select{flex:1}
+}
 .pt{display:none}
 @media print{
-  #top,.noprint,#toast{display:none!important}body{background:#fff;color:#000}
+  #top,#tabs,#hp,.noprint,#toast{display:none!important}body{background:#fff;color:#000}
   .pt{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #999}.pt img{width:48px;height:48px;border-radius:4px;object-fit:cover}.pt h1{font:500 24px var(--serif);margin:0}
   .grid{grid-template-columns:repeat(3,1fr)}.card{break-inside:avoid}.card:hover img{transform:none}
 }
@@ -111,10 +134,18 @@ input[type=checkbox]{accent-color:var(--ac);width:17px;height:17px}
 <div id="top">
   <a class="b" href="#home"><img id="tl" src="image/logo.jpg" alt="" onerror="this.style.display='none'"><span>Shelf</span></a>
   <nav><a class="btn" href="#catalog">Catalog</a><a class="btn pri" href="#add">+ Add product</a><a class="btn" href="#settings" aria-label="Categories and settings">⚙</a></nav>
+  <button id="inst" type="button" class="hide"></button>
   <button id="eye" type="button"></button>
   <button id="theme" type="button"></button>
 </div>
 <main id="app"></main>
+<nav id="tabs" aria-label="Main">
+  <a href="#home" data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</a>
+  <a href="#catalog" data-t="catalog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Catalog</a>
+  <a href="#add" data-t="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add</a>
+  <a href="#settings" data-t="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</a>
+</nav>
+<div id="hp" class="hide" role="dialog" aria-modal="true" aria-label="Install"><div class="panel in"></div></div>
 <div id="toast" role="status"></div>
 <div id="lb" class="hide"><img alt=""></div>
 
@@ -151,7 +182,9 @@ async function shrink(src,max,q){
 function route(){
   urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
   const[v,a]=(location.hash.slice(1)||'home').split('/');view=v;
-  $('#top').classList.toggle('mini',v==='home');
+  $('#top').classList.toggle('mini',v==='home');document.body.classList.toggle('on-home',v==='home');
+  const tb={home:'home',catalog:'catalog',p:'catalog',add:'add',edit:'add',settings:'settings'}[v]||'home';
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tb));
   ({catalog:catalogView,add:()=>formView(),edit:()=>formView(a),p:()=>detailView(a),settings:settingsView}[v]||homeView)();
   window.scrollTo(0,0);
 }
@@ -165,8 +198,10 @@ function homeView(){
     <h1>Shelf</h1><p>Your product catalog, always with you, even offline.</p>
     <a class="big pri btn" href="#catalog" ><span>Show saved catalog</span><small>${prods.length?prods.length+(prods.length>1?' products':' product')+' saved on this device':'Nothing saved yet'}</small></a>
     <a class="big btn" href="#add" ><span>Upload a catalog</span><small>Add products with pictures, prices and details</small></a>
+    <button class="btn hide" id="inst2" type="button"></button>
     <a class="btn" href="#settings">Categories, currency &amp; backup</a>
   </div>`;
+  installUI();
 }
 
 /* ---------- catalog ---------- */
@@ -176,7 +211,7 @@ function catalogView(){
   app.innerHTML=`<div class="pt"><img src="image/logo.jpg" alt="" onerror="this.style.display='none'"><div><h1>Product catalog</h1><div class="sm">${new Date().toLocaleDateString()}</div></div></div>
   <div class="bar noprint"><input type="text" id="q" placeholder="Search name, material, description…" aria-label="Search">
     <select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="name">Name A–Z</option><option value="pl">Price: low to high</option><option value="ph">Price: high to low</option></select>
-    <button id="prt" title="Print or save as PDF">🖨 Print / PDF</button></div>
+    ${isIOS&&standalone()?'':'<button id="prt" title="Print or save as PDF">🖨 Print / PDF</button>'}</div>
   <div class="chips noprint" id="chips"></div><div class="grid" id="grid"></div>`;
   $('#q').value=q;$('#sort').value=sort;
   fill();
@@ -265,6 +300,10 @@ function settingsView(){
     <label>Currency symbol shown before prices<input type="text" id="cu" maxlength="6" style="max-width:140px"></label>
     <h3>Categories</h3><div id="cl"></div>
     <div class="row"><input type="text" id="nc" placeholder="New category name" maxlength="60" style="flex:1;width:auto"><button data-a="cadd" class="pri">Add</button></div>
+    <h3>Install as an app</h3>
+    <p class="note">${standalone()?'Shelf is installed on this device ✓':'Add Shelf to your home screen to open it like a normal app, even without internet.'}</p>
+    ${standalone()?'':'<div class="how"><b>iPhone / iPad (Safari)</b>'+steps('ios')+'<b>Android (Chrome)</b>'+steps('android')+'<b>Computer (Chrome / Edge)</b>'+steps('desk')+'</div>'}
+    <p class="note">iPhone note: the installed app keeps its own separate storage. Install first, then add products, or move them with Export / Import backup.</p>
     <h3>Backup</h3><p class="note">Products live on this device only. Export a backup file regularly, and use Import to restore it or move to another device.</p>
     <div class="row"><button data-a="exp">Export backup</button><button data-a="imp">Import backup</button><input type="file" id="impf" accept=".json,application/json" hidden></div>
     <p class="note">${prods.length} product${prods.length===1?'':'s'} saved.</p></div>`;
@@ -370,10 +409,39 @@ function eyeUI(){
 $('#eye').onclick=()=>{cust=!cust;eyeUI();if(view==='catalog'||view==='p'){const y=scrollY;route();scrollTo(0,y)}};
 eyeUI();
 
+/* ---------- install as app ---------- */
+const ua=navigator.userAgent,isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(ua);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const STEPS={ios:['Tap the <b>Share</b> button in Safari (the square with an arrow).','Scroll down and tap <b>Add to Home Screen</b>.','Tap <b>Add</b>. Shelf now opens like a normal app.'],
+  android:['Tap the <b>⋮ menu</b> in Chrome.','Tap <b>Install app</b> (or <b>Add to Home screen</b>).','Confirm. Shelf appears with your other apps.'],
+  desk:['Click the <b>install icon</b> at the right end of the address bar, or open the browser menu.','Choose <b>Install Shelf</b>.']};
+const steps=k=>'<ol>'+STEPS[k].map(s=>'<li>'+s+'</li>').join('')+'</ol>';
+let deferred=null;
+const DL=SV+'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>';
+function installUI(){
+  const show=!standalone()&&(!!deferred||isIOS);
+  const a=$('#inst'),b=$('#inst2');
+  if(a){a.classList.toggle('hide',!show);a.innerHTML=DL+'<span class="lbl">Install app</span>';a.setAttribute('aria-label','Install Shelf as an app')}
+  if(b){b.classList.toggle('hide',!show);b.innerHTML=DL+' Install Shelf on this device'}
+}
+function showHelp(){$('#hp .in').innerHTML='<h2>Install Shelf</h2>'+steps(isIOS?'ios':isAndroid?'android':'desk')+'<button class="pri" id="hpx" type="button">Got it</button>';$('#hp').classList.remove('hide')}
+async function doInstall(){
+  if(deferred){const d=deferred;deferred=null;installUI();d.prompt();try{await d.userChoice}catch(e){}return}
+  showHelp();
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;installUI()});
+window.addEventListener('appinstalled',()=>{deferred=null;installUI();toast('Shelf installed')});
+document.addEventListener('click',e=>{
+  if(e.target.closest('#inst,#inst2'))doInstall();
+  else if(e.target.id==='hpx'||e.target.id==='hp')$('#hp').classList.add('hide');
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#hp').classList.add('hide')});
+installUI();
+
 /* ---------- theme ---------- */
 const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 function themeUI(){
-  const d=dark(),b=$('#theme');b.textContent=d?'☀ Light mode':'☾ Dark mode';b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');
+  const d=dark(),b=$('#theme');b.innerHTML='<span aria-hidden="true">'+(d?'☀':'☾')+'</span><span class="lbl">'+(d?'Light mode':'Dark mode')+'</span>';b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#000000':'#ffffff';
 }
 $('#theme').onclick=()=>{const t=dark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('shelf-theme',t)}catch(e){}themeUI()};
