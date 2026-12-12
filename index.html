@@ -7,9 +7,9 @@
 <meta name="description" content="Your product catalog with pictures, prices and categories. Works offline.">
 <meta name="theme-color" content="#ffffff">
 <script>try{var t=localStorage.getItem("shelf-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="icon" href="image/icon.jpg" type="image/jpeg">
-<link rel="shortcut icon" href="image/icon.jpg" type="image/jpeg">
-<link rel="apple-touch-icon" href="image/icon.jpg">
+<link rel="icon" href="image/icon.png" type="image/png">
+<link rel="shortcut icon" href="image/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="image/icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -132,7 +132,7 @@ input,select,textarea{font-size:16px}
 </head>
 <body>
 <div id="top">
-  <a class="b" href="#home"><img id="tl" src="image/logo.jpg" alt="" onerror="this.style.display='none'"><span>Shelf</span></a>
+  <a class="b" href="#home"><img id="tl" src="image/logo.png" alt="" onerror="logoFB(this)"><span>Shelf</span></a>
   <nav><a class="btn" href="#catalog">Catalog</a><a class="btn pri" href="#add">+ Add product</a><a class="btn" href="#settings" aria-label="Categories and settings">⚙</a></nav>
   <button id="inst" type="button" class="hide"></button>
   <button id="eye" type="button"></button>
@@ -151,6 +151,7 @@ input,select,textarea{font-size:16px}
 
 <script>
 const $=s=>document.querySelector(s),app=$('#app');
+function logoFB(i){if(!i.dataset.f){i.dataset.f=1;i.src='image/logo.jpg'}else i.style.display='none'}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const col=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
 let db,prods=[],cats=[],cur='Rs',cust=true,view='home',urls=[],D=null,pending=null,tt;
@@ -194,7 +195,7 @@ window.addEventListener('hashchange',route);
 function homeView(){
   view='home';
   app.innerHTML=`<div class="home">
-    <img class="hl" src="image/logo.jpg" alt="" onerror="this.style.display='none'">
+    <img class="hl" src="image/logo.png" alt="" onerror="logoFB(this)">
     <h1>Shelf</h1><p>Your product catalog, always with you, even offline.</p>
     <a class="big pri btn" href="#catalog" ><span>Show saved catalog</span><small>${prods.length?prods.length+(prods.length>1?' products':' product')+' saved on this device':'Nothing saved yet'}</small></a>
     <a class="big btn" href="#add" ><span>Upload a catalog</span><small>Add products with pictures, prices and details</small></a>
@@ -208,7 +209,7 @@ function homeView(){
 let q='',cf='All',sort='new';
 function catalogView(){
   if(!prods.length){app.innerHTML=`<div class="empty"><div style="font-size:48px">🛍️</div><b>No products yet</b><span>Add your first product to build the catalog.</span><a class="btn pri" href="#add">+ Add product</a></div>`;return}
-  app.innerHTML=`<div class="pt"><img src="image/logo.jpg" alt="" onerror="this.style.display='none'"><div><h1>Product catalog</h1><div class="sm">${new Date().toLocaleDateString()}</div></div></div>
+  app.innerHTML=`<div class="pt"><img src="image/logo.png" alt="" onerror="logoFB(this)"><div><h1>Product catalog</h1><div class="sm">${new Date().toLocaleDateString()}</div></div></div>
   <div class="bar noprint"><input type="text" id="q" placeholder="Search name, material, description…" aria-label="Search">
     <select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="name">Name A–Z</option><option value="pl">Price: low to high</option><option value="ph">Price: high to low</option></select>
     ${isIOS&&standalone()?'':'<button id="prt" title="Print or save as PDF">🖨 Print / PDF</button>'}</div>
@@ -302,7 +303,7 @@ function settingsView(){
     <div class="row"><input type="text" id="nc" placeholder="New category name" maxlength="60" style="flex:1;width:auto"><button data-a="cadd" class="pri">Add</button></div>
     <h3>Install as an app</h3>
     <p class="note">${standalone()?'Shelf is installed on this device ✓':'Add Shelf to your home screen to open it like a normal app, even without internet.'}</p>
-    ${standalone()?'':'<div class="how"><b>iPhone / iPad (Safari)</b>'+steps('ios')+'<b>Android (Chrome)</b>'+steps('android')+'<b>Computer (Chrome / Edge)</b>'+steps('desk')+'</div>'}
+    ${standalone()?'':'<div><button type="button" data-a="chk">Check why it will not install</button></div><div id="chk" class="note" style="white-space:pre-wrap"></div><div class="how"><b>iPhone / iPad (Safari)</b>'+steps('ios')+'<b>Android (Chrome)</b>'+steps('android')+'<b>Computer (Chrome / Edge)</b>'+steps('desk')+'</div>'}
     <p class="note">iPhone note: the installed app keeps its own separate storage. Install first, then add products, or move them with Export / Import backup.</p>
     <h3>Backup</h3><p class="note">Products live on this device only. Export a backup file regularly, and use Import to restore it or move to another device.</p>
     <div class="row"><button data-a="exp">Export backup</button><button data-a="imp">Import backup</button><input type="file" id="impf" accept=".json,application/json" hidden></div>
@@ -353,6 +354,7 @@ app.addEventListener('click',async e=>{
     cats[i]=v;await saveCats();for(const p of prods)if(p.cat===o){p.cat=v;await putP(p)}drawCats()}
   else if(a==='cdel'){const o=cats[i];if(!confirm('Delete category “'+o+'”? Its products are kept and become uncategorized.'))return;
     cats.splice(i,1);await saveCats();for(const p of prods)if(p.cat===o){p.cat='';await putP(p)}drawCats()}
+  else if(a==='chk')checkInstall();
   else if(a==='exp')exportAll();
   else if(a==='imp')$('#impf').click();
 });
@@ -437,6 +439,28 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#hp').classList.add('hide')});
 installUI();
+
+async function checkInstall(){
+  const box=$('#chk'),out=[],ok=(t,g)=>out.push((g?'✓ ':'✗ ')+t);
+  box.textContent='Checking…';
+  ok('Secure connection (HTTPS)',isSecureContext);
+  ok('Offline engine (service worker) is running',!!(navigator.serviceWorker&&navigator.serviceWorker.controller));
+  let m=null;
+  try{const x=await fetch('manifest.webmanifest',{cache:'no-store'});if(!x.ok)throw 0;m=await x.json();ok('Manifest file found',true)}catch(e){ok('Manifest file (manifest.webmanifest) found',false)}
+  if(m){
+    const seen=new Set();
+    for(const ic of m.icons||[]){
+      if(seen.has(ic.src)||ic.type==='image/svg+xml')continue;seen.add(ic.src);
+      const d=await new Promise(res=>{const i=new Image;i.onload=()=>res([i.naturalWidth,i.naturalHeight]);i.onerror=()=>res(null);i.src=ic.src});
+      if(!d)ok(ic.src+' could not be loaded. Make sure it is uploaded to GitHub inside a lowercase folder named "image".',false);
+      else ok(ic.src+' is '+d[0]+' × '+d[1]+(d[0]!==d[1]?' (it must be square)':d[0]<192?' (too small, needs at least 192 × 192)':d[0]<512?' (works, 512 × 512 is better)':''),d[0]===d[1]&&d[0]>=192);
+    }
+  }
+  const brave=!!(navigator.brave&&await navigator.brave.isBrave().catch(()=>false));
+  if(brave)out.push('⚠ You are using Brave. Brave on Android cannot install web apps (it only makes a shortcut). Open this same link in Chrome to install.');
+  else if(isAndroid&&!/Chrome\//.test(ua))out.push('⚠ Try Chrome on Android. Not every browser can install web apps.');
+  box.textContent=out.join('\n');
+}
 
 /* ---------- theme ---------- */
 const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
